@@ -1,0 +1,38 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import NotebookLayout from '../../layouts/NotebookLayout.astro';
+
+const TITLES: Record<string, string> = {
+  '1': '1. การเตรียมและจัดการข้อมูล',
+  '2': '2. การสำรวจข้อมูล',
+  '3': '3. การสื่อสารข้อมูลด้วยกราฟ ตาราง',
+  '4': 'สรุป EDA และข้อเห็น (อ่านง่าย)',
+};
+
+export function getStaticPaths() {
+  return [
+    { params: { page: '1' } },
+    { params: { page: '2' } },
+    { params: { page: '3' } },
+    { params: { page: '4' } },
+  ];
+}
+
+const { page } = Astro.params;
+const title = TITLES[page] ?? 'โน้ตบุ๊ก';
+
+const notebookPath = path.join(process.cwd(), 'public', 'notebook', `${page}.html`);
+const html = fs.readFileSync(notebookPath, 'utf-8');
+
+const headInner = (html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '')
+  .replace(/<title[\s\S]*?<\/title>/gi, '')
+  .replace(/<meta[^>]*>/gi, '');
+
+const bodyInner = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? '';
+---
+
+<NotebookLayout title={title}>
+  <Fragment slot="head" set:html={headInner} />
+  <div class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light" set:html={bodyInner} />
+</NotebookLayout>

@@ -1,0 +1,56 @@
+---
+import Slide from '../Slide.astro';
+import HistogramSeries from '../charts/HistogramSeries.tsx';
+import deck from '../../data/deck.json';
+
+const { histogramQuantity, statsQuantity, kpis } = deck;
+const { qtyMean, qtyMedian, qtyMax, rowCount } = kpis;
+
+const peak = histogramQuantity.reduce((best, row) => (row.count > best.count ? row : best), histogramQuantity[0]);
+const peakQty = Math.round((peak.x0 + peak.x1) / 2);
+const peakShare = (peak.count / rowCount) * 100;
+const cumulative = histogramQuantity.reduce<number[]>(
+  (acc, row) => [...acc, (acc[acc.length - 1] ?? 0) + row.count],
+  [],
+);
+const atMostSix = cumulative[5];
+const atMostSixShare = (atMostSix / rowCount) * 100;
+
+const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 1 });
+---
+<Slide label="22 · จำนวนชิ้น">
+  <div class="hd">
+    <h2>การกระจายของจำนวนชิ้นต่อใบเสร็จ</h2>
+    <p>
+      จำนวนชิ้นเฉลี่ย {fmt(qtyMean)} ชิ้น · มัธยฐาน {fmt(qtyMedian)} ชิ้น ·
+      ช่วงที่พบบ่อยสุดคือ {peakQty} ชิ้น ซึ่งเป็นค่าสูงสุดของชุดนี้
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.7">
+      <div class="chart-box">
+        <HistogramSeries data={histogramQuantity} mean={qtyMean} digits={1} client:load />
+      </div>
+      <span class="lbl">แท่งคือจำนวนใบเสร็จในแต่ละจำนวนชิ้น · แกนนอนคือจำนวนชิ้น</span>
+    </div>
+    <div class="col" style="justify-content:center;gap:1.1cqw">
+      <div class="stat-strip" style="grid-template-columns:repeat(4,1fr)">
+        <div><span>Mean</span><b>{fmt(qtyMean)}</b></div>
+        <div><span>Median</span><b>{fmt(qtyMedian)}</b></div>
+        <div><span>Std</span><b>{fmt(statsQuantity.std)}</b></div>
+        <div><span>IQR</span><b>{fmt(statsQuantity.iqr)}</b></div>
+      </div>
+      <p class="mini">Min {statsQuantity.min} · Q1 {fmt(statsQuantity.q1)} · Q3 {fmt(statsQuantity.q3)} · Max {statsQuantity.max}</p>
+      <div class="panel">
+        <p><b>อ่านกราฟ</b></p>
+        <p>จำนวนชิ้น {peakQty} พบ {peak.count} ใบ คิดเป็น {peakShare.toFixed(1)}% ของทั้งหมด</p>
+        <p>{atMostSix} ใบ ({atMostSixShare.toFixed(1)}%) มีสินค้าไม่เกินหกชิ้น</p>
+        <p>หางขวายาวถึง {qtyMax} ชิ้น แต่มีจำนวนใบน้อย แปลว่าลูกค้าส่วนใหญ่ซื้อน้อยชิ้น</p>
+      </div>
+      <p class="mini">
+        เพราะยอดขายผูกกับจำนวนชิ้นแรง (r = {kpis.corrQtyTotal})
+        การขยับจำนวนชิ้นต่อใบจึงเป็นคันโยกที่ตรงที่สุด
+      </p>
+    </div>
+  </div>
+</Slide>

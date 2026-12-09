@@ -1,0 +1,44 @@
+---
+import Slide from '../Slide.astro';
+import BarSeries from '../charts/BarSeries.tsx';
+import deck from '../../data/deck.json';
+
+const { productLine, kpis } = deck;
+const { totalSales, rowCount } = kpis;
+
+const ranked = productLine;
+const top = ranked[0];
+const last = ranked[ranked.length - 1];
+const gap = top.sum - last.sum;
+const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="24 · หมวดสินค้า">
+  <div class="hd">
+    <h2>ยอดขายรวมรายหมวดสินค้า</h2>
+    <p>
+      {top.name} {top.share.toFixed(1)}% ของยอดขายรวมทั้งชุด · {last.name} แค่ {last.share.toFixed(1)}% ·
+      ต่างกัน {fmt(gap)} หน่วยเงินตามต้นทาง
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.5">
+      <div class="chart-box">
+        <BarSeries data={ranked} unitLabel="หน่วยเงินตามต้นทาง" categoryLabel="หมวดสินค้า" client:load />
+      </div>
+      <span class="lbl">ยอดขายรวมทั้งชุด {fmt(totalSales)} จาก {rowCount} ใบเสร็จ · เรียงตามยอดรวม</span>
+    </div>
+    <div class="col" style="justify-content:center">
+      <table>
+        <tr><th>หมวด</th><th>ยอดรวม</th><th>สัดส่วน</th><th>ใบเสร็จ</th></tr>
+        {ranked.map((row) => (
+          <tr>
+            <td>{row.name}</td>
+            <td>{fmt(row.sum)}</td>
+            <td>{row.share.toFixed(1)}%</td>
+            <td>{row.count}</td>
+          </tr>
+        ))}
+      </table>
+    </div>
+  </div>
+</Slide>

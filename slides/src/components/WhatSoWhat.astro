@@ -1,0 +1,24 @@
+---
+interface Props {
+  what: string;
+  soWhat: string;
+  nowWhat: string;
+}
+
+const { what, soWhat, nowWhat } = Astro.props;
+---
+
+<div class="wsw">
+  <div class="wsw-row">
+    <span class="wsw-key k1">สิ่งที่พบ</span>
+    <p>{what}</p>
+  </div>
+  <div class="wsw-row">
+    <span class="wsw-key k2">ความหมาย</span>
+    <p>{soWhat}</p>
+  </div>
+  <div class="wsw-row">
+    <span class="wsw-key k3">ควรทำต่อ</span>
+    <p>{nowWhat}</p>
+  </div>
+</div>

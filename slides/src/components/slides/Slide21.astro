@@ -1,0 +1,53 @@
+---
+import Slide from '../Slide.astro';
+import HistogramSeries from '../charts/HistogramSeries.tsx';
+import deck from '../../data/deck.json';
+
+const { histogramSales, boxSales, kpis } = deck;
+const { avgSales, medianSales, stdSales, p95Sales } = kpis;
+
+const iqr = boxSales.q3 - boxSales.q1;
+
+const totalCount = histogramSales.reduce((sum, row) => sum + row.count, 0);
+const busiest = histogramSales.reduce((best, row) => (row.count > best.count ? row : best), histogramSales[0]);
+const gap = avgSales - medianSales;
+const gapPct = (gap / medianSales) * 100;
+
+const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+---
+<Slide label="21 · การกระจาย">
+  <div class="hd">
+    <h2>การกระจายของยอดขายต่อใบเสร็จ</h2>
+    <p>
+      ช่วงที่พบบ่อยสุด {fmt(busiest.x0)}–{fmt(busiest.x1)} หน่วยเงินตามต้นทาง · เฉลี่ย {fmt(avgSales)} ·
+      มัธยฐาน {fmt(medianSales)} · เปอร์เซ็นไทล์ที่ 95 ~{fmt(p95Sales)}
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.6">
+      <div class="chart-box">
+        <HistogramSeries data={histogramSales} mean={avgSales} client:load />
+      </div>
+      <span class="lbl">
+        {totalCount} ใบเสร็จหลังทำความสะอาด · แกนนอนคือยอดรวมต่อใบเสร็จ · แกนตั้งคือจำนวนใบเสร็จ
+      </span>
+    </div>
+    <div class="col" style="justify-content:center">
+      <div class="stat-strip" style="grid-template-columns:repeat(4,1fr)">
+        <div><span>Mean</span><b>{fmt(avgSales)}</b></div>
+        <div><span>Median</span><b>{fmt(medianSales)}</b></div>
+        <div><span>Std</span><b>{fmt(stdSales)}</b></div>
+        <div><span>IQR</span><b>{fmt(iqr)}</b></div>
+      </div>
+      <p class="mini">Min {fmt(boxSales.min)} · Q1 {fmt(boxSales.q1)} · Q3 {fmt(boxSales.q3)} · Max {fmt(boxSales.max)}</p>
+      <p class="lead">การกระจายเบ้ขวา มีใบเสร็จยอดใหญ่กลุ่มเล็กอยู่ปลายทาง</p>
+      <p class="mini">
+        ค่าเฉลี่ยสูงกว่ามัธยฐาน {fmt(gap)} หน่วยเงินตามต้นทาง หรือ {gapPct.toFixed(0)}%
+        เพราะถูกลากด้วยใบเสร็จยอดใหญ่ไม่กี่ใบ
+      </p>
+      <p class="mini">
+        รายงานยอดขายจึงควรใช้มัธยฐานเป็นหลัก และใช้ค่าเฉลี่ยเป็นตัวประกอบ
+      </p>
+    </div>
+  </div>
+</Slide>

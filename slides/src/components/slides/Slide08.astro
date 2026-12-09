@@ -1,0 +1,75 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { kpis, missing, schema } = deck;
+const { rowCount } = kpis;
+const { columnsBase } = schema;
+
+const pct = (value: number) => value.toFixed(2);
+const total = missing.reduce((sum, row) => sum + row.count, 0);
+const cells = rowCount * missing.length;
+const half = Math.ceil(missing.length / 2);
+const left = missing.slice(0, half);
+const right = missing.slice(half);
+const sampleRows = 8;
+const fmt = (value: number) => value.toLocaleString('en-US');
+---
+<Slide label="08 · Missing Values" variant="" style="">
+  <div class="hd">
+    <h2>ข้อมูลขาดหาย (Missing Values)</h2>
+    <p>
+      ตรวจครบ {columnsBase} ฟิลด์ × {fmt(rowCount)} แถว = {fmt(cells)} ช่อง · ค่าว่าง {fmt(total)} ช่อง (0.00%)
+      · คีย์และฟีเจอร์สำคัญผ่านเกณฑ์ ≤ 1%
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.15">
+      <div class="row" style="gap:1.4cqw">
+        <div class="col">
+          <table class="tbl-dense">
+            <tr><th>ฟิลด์</th><th>ค่าว่าง</th><th>%</th></tr>
+            {left.map((row) => (
+              <tr>
+                <td class="mono">{row.column}</td>
+                <td class="ac">{row.count}</td>
+                <td class="mut">{pct(row.pct)}</td>
+              </tr>
+            ))}
+          </table>
+        </div>
+        <div class="col">
+          <table class="tbl-dense">
+            <tr><th>ฟิลด์</th><th>ค่าว่าง</th><th>%</th></tr>
+            {right.map((row) => (
+              <tr>
+                <td class="mono">{row.column}</td>
+                <td class="ac">{row.count}</td>
+                <td class="mut">{pct(row.pct)}</td>
+              </tr>
+            ))}
+          </table>
+        </div>
+      </div>
+      <span class="lbl">
+        ทุกฟิลด์มีค่า 0 ช่อง · อัตราขาดหาย 0.00% ทั้งคีย์และฟีเจอร์สำคัญ
+      </span>
+    </div>
+    <div class="col" style="flex:1;justify-content:center;gap:1cqw">
+      <p class="lead" style="margin:0">ภาพ missingness</p>
+      {Array.from({ length: sampleRows }, () => (
+        <div class="mgrid">
+          {missing.map(() => <i />)}
+        </div>
+      ))}
+      <span class="lbl">
+        ตัวอย่าง {sampleRows} แถวแรก × {missing.length} ฟิลด์ · ช่องทึบคือมีค่า — ไม่มีช่องว่างให้เห็นแม้ช่องเดียว
+      </span>
+      <div class="panel">
+        <p><b>กลยุทธ์</b></p>
+        <p>0 missing → ไม่ impute และไม่ drop แถวใด</p>
+        <p>สถิติก่อน–หลังขั้นนี้จึงเท่ากันทุกค่า: {fmt(rowCount)} แถว, ค่าว่าง {fmt(total)} ช่อง</p>
+      </div>
+    </div>
+  </div>
+</Slide>

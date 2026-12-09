@@ -1,0 +1,9 @@
+﻿column,low_fence,high_fence,outliers,outlier_pct
+Unit price,-34.72,145.53,0,0.0
+Quantity,-4.5,15.5,0,0.0
+Tax 5%,-18.86,47.23,9,0.9
+Total,-395.97,991.74,9,0.9
+cogs,-377.11,944.52,9,0.9
+gross margin percentage,4.76,4.76,0,0.0
+gross income,-18.86,47.23,9,0.9
+Rating,1.0,13.0,0,0.0

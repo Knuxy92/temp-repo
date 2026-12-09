@@ -1,0 +1,14 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { kpis, schema } = deck;
+const { rowCount, totalSales, avgSales } = kpis;
+const { columnsBase } = schema;
+
+const num = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="39 · ปิดท้าย" variant="cv" style="align-items:center;text-align:center">
+          <h2>ขอบคุณครับ / ค่ะ</h2>
+          <p style="margin-top:1.5cqw">Q &amp; A · ตัวเลขทั้งหมดอ้างอิงจาก {num(rowCount)} ใบเสร็จ · {columnsBase} คอลัมน์ · ยอดขายรวม {num(totalSales)} · เฉลี่ย {num(avgSales)} ต่อใบ</p>
+</Slide>

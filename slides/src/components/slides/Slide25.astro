@@ -1,0 +1,51 @@
+---
+import Slide from '../Slide.astro';
+import BarSeries from '../charts/BarSeries.tsx';
+import deck from '../../data/deck.json';
+
+const { payment, kpis } = deck;
+const { totalSales, rowCount } = kpis;
+
+const ranked = payment;
+const topBySum = ranked.reduce((best, row) => (row.sum > best.sum ? row : best), ranked[0]);
+const topByMean = ranked.reduce((best, row) => (row.mean > best.mean ? row : best), ranked[0]);
+const least = ranked[ranked.length - 1];
+const spread = ranked.reduce((max, row) => Math.max(max, Math.abs(row.count - ranked[0].count)), 0);
+const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="25 · วิธีชำระเงิน">
+  <div class="hd">
+    <h2>ยอดขายรวมตามวิธีชำระเงิน</h2>
+    <p>
+      {topBySum.name} มียอดรวมสูงสุด {fmt(topBySum.sum)} · เฉลี่ยต่อใบสูงสุด {fmt(topByMean.mean)} ·
+      ทั้งสามวิธีมีจำนวนใบเสร็จใกล้กันมาก
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.5">
+      <div class="chart-box">
+        <BarSeries data={ranked} color="#F08A00" unitLabel="หน่วยเงินตามต้นทาง" categoryLabel="วิธีชำระเงิน" client:load />
+      </div>
+      <span class="lbl">
+        {ranked.length} วิธี · {rowCount} ใบเสร็จ · จำนวนใบต่างกันไม่เกิน {spread} ใบ
+        · {least.name} สัดส่วนต่ำสุด {least.share.toFixed(1)}%
+      </span>
+    </div>
+    <div class="col" style="justify-content:center;gap:1.4cqw">
+      <table>
+        <tr><th>วิธี</th><th>ยอดรวม</th><th>ใบเสร็จ</th><th>เฉลี่ย/ใบ</th></tr>
+        {ranked.map((row) => (
+          <tr>
+            <td>{row.name}</td>
+            <td>{fmt(row.sum)}</td>
+            <td>{row.count}</td>
+            <td class={row.name === topByMean.name ? 'ac' : ''}>{fmt(row.mean)}</td>
+          </tr>
+        ))}
+      </table>
+      <p class="mini">
+        วิธีชำระเงินไม่ได้ทำให้ยอดต่อใบต่างกันชัด · การเลือกวิธีจ่ายจึงไม่ใช่ตัวแบ่งกลุ่มลูกค้าที่ใช้ตัดสินใจได้
+      </p>
+    </div>
+  </div>
+</Slide>

@@ -1,0 +1,64 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { schema, kpis, dataDictionary } = deck;
+const { columnsBase, numericColumns, categoryColumns, keyColumn, categoryLevels, dateColumns } = schema;
+const { rowCount } = kpis;
+
+const byField = Object.fromEntries(dataDictionary.map((row) => [row.field, row]));
+const keyRow = byField[keyColumn];
+
+const numericFields = numericColumns.map((column) => byField[column]);
+const categoryFields = categoryColumns.map((column) => byField[column]);
+const dateFields = dateColumns.map((column) => byField[column]);
+const timeField = byField['Time'];
+---
+<Slide label="06 · Schema" variant="" style="">
+  <div class="hd">
+    <h2>ภาพรวมชุดข้อมูล</h2>
+    <p>
+      {columnsBase} ฟิลด์ฐาน แยกเป็นตัวเลข {numericFields.length} · หมวด {categoryFields.length} ·
+      วันที่/เวลา {dateFields.length + 1} · คีย์หนึ่ง · ชนิดและหน่วยถูกกำหนดครบก่อนวิเคราะห์
+    </p>
+  </div>
+  <div
+    style="display:flex;align-items:center;gap:1.2cqw;background:var(--color-ts);border-left:0.45cqw solid var(--color-ac);border-radius:0.4cqw;padding:0.8cqw 1.2cqw;margin-bottom:1.1cqw;font-size:var(--text-table)"
+  >
+    <span class="tag" style="margin:0">Primary key</span>
+    <b class="mono">{keyColumn}</b>
+    <span>ชนิด {keyRow.type} · {keyRow.unit} · ตัวอย่าง {keyRow.example} · ไม่ซ้ำทั้ง {rowCount.toLocaleString('en-US')} แถว</span>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.1">
+      <span class="tag">ตัวเลข {numericFields.length}</span>
+      <table class="tbl-dense">
+        <tr><th>ฟิลด์</th><th>ชนิด</th><th>หน่วย/โดเมน</th></tr>
+        {numericFields.map((field) => (
+          <tr>
+            <td class="mono">{field.field}</td>
+            <td class="mut">{field.dtype}</td>
+            <td class="mut">{field.unit}</td>
+          </tr>
+        ))}
+      </table>
+    </div>
+    <div class="col" style="flex:1.1">
+      <span class="tag">หมวด {categoryFields.length}</span>
+      <table class="tbl-dense">
+        <tr><th>ฟิลด์</th><th>ชนิด</th><th>หน่วย/โดเมน</th></tr>
+        {categoryFields.map((field) => (
+          <tr>
+            <td class="mono">{field.field}</td>
+            <td class="mut">{field.type}</td>
+            <td class="mut">{categoryLevels[field.field]} ค่า · {field.unit}</td>
+          </tr>
+        ))}
+      </table>
+      <div class="chips">
+        <b>{dateFields[0].field} · {dateFields[0].dtype}</b>
+        <b>{timeField.field} · {timeField.unit}</b>
+      </div>
+    </div>
+  </div>
+</Slide>

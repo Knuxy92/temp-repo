@@ -1,0 +1,48 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { typeConversions, boxSales } = deck;
+
+const highestRevenue = boxSales.max;
+const middleRevenue = boxSales.q1;
+const isDate = (target: string) => target.startsWith('datetime');
+---
+<Slide label="11 · แปลงชนิดข้อมูล">
+  <div class="hd">
+    <h2>แปลงชนิดข้อมูล</h2>
+    <p>ไฟล์ CSV โหลดเข้ามาเป็นข้อความทุกคอลัมน์ ต้องแปลงให้เป็นชนิดที่ถูกต้องก่อนตรวจอะไรทั้งสิ้น</p>
+  </div>
+
+  <div class="row">
+    <div class="col" style="flex:1.2">
+      <table>
+        <tr><th>ฟิลด์</th><th>ก่อน</th><th>หลัง</th><th>แปลงไม่ผ่าน</th></tr>
+        {typeConversions.map((row) => (
+          <tr>
+            <td class="mono">{row.column}</td>
+            <td class="mut">ข้อความ</td>
+            <td class="ac mono">{isDate(row.target) ? 'datetime' : row.target}</td>
+            <td class={row.failures > 0 ? 'warn' : 'mut'}>
+              {row.failures > 0 ? `${row.failures} ค่า` : '—'}
+            </td>
+          </tr>
+        ))}
+      </table>
+    </div>
+
+    <div class="col" style="flex:1;justify-content:center;gap:1.2cqw">
+      <div class="panel">
+        <p><b>ทำไมต้องแปลงก่อน</b></p>
+        <p>
+          ถ้ายังเป็นข้อความอยู่ การเปรียบเทียบจะไล่ทีละตัวอักษร
+          ค่าอย่าง "{highestRevenue}" จึงถูกอ่านว่าน้อยกว่า "{middleRevenue}"
+        </p>
+        <p>
+          พอเป็น float64 แล้ว {highestRevenue} มากกว่า {middleRevenue} จริง
+          และคำนวณยอดรวมกับภาษีต่อได้
+        </p>
+      </div>
+    </div>
+  </div>
+</Slide>

@@ -1,0 +1,59 @@
+---
+import ScoreCell from './ScoreCell.astro';
+import type { CriterionRow, Section } from '../data/criteria';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+const hasRows = (rows: CriterionRow[] | undefined) => (rows?.length ?? 0) > 0;
+---
+
+<table class="criteria">
+  <thead>
+    <tr>
+      <th scope="col">รายการให้คะแนน</th>
+      <th scope="col" class="score">คะแนน</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="section-row">
+      <th scope="row" id={section.id}>
+        <strong>{section.title}</strong>
+      </th>
+      <td class="score"><strong>({section.score})</strong></td>
+    </tr>
+
+    {section.intro && (
+      <tr class="rubric-row">
+        <td colspan="2">{section.intro}</td>
+      </tr>
+    )}
+
+    {section.subsections.map((subsection) => (
+      <>
+        <tr class="subsection-row">
+          <th scope="row" id={subsection.id}>
+            <strong>{subsection.title}</strong>
+          </th>
+          <td class="score"><strong>({subsection.score})</strong></td>
+        </tr>
+        {subsection.rows.map((row) => (
+          <tr class="item-row" id={row.id}>
+            <td class="label">{row.label}{row.note && <span class="note">{row.note}</span>}</td>
+            <ScoreCell row={row} />
+          </tr>
+        ))}
+      </>
+    ))}
+
+    {hasRows(section.rows) &&
+      section.rows!.map((row) => (
+        <tr class="item-row" id={row.id}>
+          <td class="label">{row.label}{row.note && <span class="note">{row.note}</span>}</td>
+          <ScoreCell row={row} />
+        </tr>
+      ))}
+  </tbody>
+</table>

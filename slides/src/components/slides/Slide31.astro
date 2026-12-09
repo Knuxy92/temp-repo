@@ -1,0 +1,42 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { app, kpis } = deck;
+const { rowCount } = kpis;
+const checks = app.checks;
+---
+<Slide label="31 · Dashboard Explorer" variant="" style="">
+  <div class="hd">
+    <h2>แดชบอร์ด: ค้นถึงใบเสร็จในไม่กี่คลิก</h2>
+    <p>
+      หน้าสำรวจรายใบเสร็จมีตัวกรอง ค้นหา เรียงลำดับ และส่งออก CSV / Excel · ตารางรองรับ {rowCount.toLocaleString('en-US')} แถว
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.45">
+      <div class="shot-frame">
+        <img class="shot" src="../images/dashboard-explorer.png" alt="หน้าสำรวจรายใบเสร็จแสดงตัวกรอง ค้นหา และตาราง" />
+      </div>
+      <span class="lbl">ภาพจริงจากหน้าสำรวจ · ตัวกรองหลายเงื่อนไข + ค้นหา Invoice ID + เรียงตามคอลัมน์</span>
+    </div>
+    <div class="col" style="flex:0.9;justify-content:center;gap:.9cqw">
+      <span class="tag">สิ่งที่ทดสอบแล้ว</span>
+      <div class="chips">
+        {checks.map((check) => <b>{check}</b>)}
+      </div>
+      <ul class="list-tight">
+        {app.features.map((feature) => <li>{feature}</li>)}
+        <li>แสดงสถานะกำลังโหลด ไม่พบข้อมูล และข้อผิดพลาดเป็นภาษาธรรมดา</li>
+      </ul>
+      <span class="tag">ประสิทธิภาพ</span>
+      <p class="mini">
+        อ่านข้อมูลจาก Parquet ผ่าน DuckDB ล่วงหน้า ไม่สแกน CSV ทุกครั้งที่กรอง ·
+        ตารางใช้ virtualization จึงเลื่อน {rowCount.toLocaleString('en-US')} แถวได้ลื่น
+      </p>
+      <p class="mini">
+        ตรวจความตรงกันของตัวเลขด้วยสคริปต์เทียบ API กับไฟล์กลาง ได้ผล {checks[0]}
+      </p>
+    </div>
+  </div>
+</Slide>

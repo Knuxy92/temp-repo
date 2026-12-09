@@ -1,0 +1,124 @@
+---
+const { title = 'โน้ตบุ๊ก' } = Astro.props;
+---
+
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <slot name="head" />
+    <style is:global>
+      @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
+
+      :root {
+        --nb-header-h: 56px;
+        --nb-accent: #0969da;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Sarabun', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+
+      .nb-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: var(--nb-header-h);
+        padding: 0 20px;
+        background: color-mix(in srgb, var(--canvas, #ffffff) 82%, transparent);
+        backdrop-filter: saturate(180%) blur(12px);
+        -webkit-backdrop-filter: saturate(180%) blur(12px);
+        border-bottom: 1px solid var(--border, #d0d7de);
+        animation: nb-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .nb-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border: 1px solid var(--border, #d0d7de);
+        border-radius: 999px;
+        background: var(--subtle, #f6f8fa);
+        color: var(--fg, #24292e);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      .nb-back:hover,
+      .nb-back:focus-visible {
+        transform: translateX(-3px);
+        background: var(--border-muted, #d8dee4);
+      }
+
+      .nb-back:focus-visible {
+        outline: 2px solid var(--nb-accent);
+        outline-offset: 2px;
+      }
+
+      .nb-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--fg, #24292e);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .nb-content {
+        min-height: calc(100dvh - var(--nb-header-h));
+      }
+
+      @keyframes nb-drop {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .nb-header {
+          animation: none;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .nb-header {
+          padding: 0 12px;
+        }
+        .nb-title {
+          font-size: 0.95rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nb-header">
+      <a class="nb-back" href="/">
+        <span aria-hidden="true">←</span>
+        กลับหน้าหลัก
+      </a>
+      <h1 class="nb-title">{title}</h1>
+    </header>
+    <div class="nb-content">
+      <slot />
+    </div>
+  </body>
+</html>

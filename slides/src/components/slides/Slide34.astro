@@ -1,0 +1,59 @@
+---
+import Slide from '../Slide.astro';
+import WhatSoWhat from '../WhatSoWhat.astro';
+import BarSeries from '../charts/BarSeries.tsx';
+import deck from '../../data/deck.json';
+
+const { productLine, kpis } = deck;
+const { rowCount, stdSales } = kpis;
+
+const ranked = [...productLine].sort((a, b) => b.mean - a.mean).map((row) => ({ ...row, sum: row.mean }));
+const highest = ranked[0];
+const lowest = ranked[ranked.length - 1];
+const gap = highest.mean - lowest.mean;
+const gapPct = (gap / lowest.mean) * 100;
+const ratioToStd = (gap / stdSales) * 100;
+const money = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="34 · ข้อค้นพบ 02">
+  <div class="hd hd-split">
+    <div>
+      <h2>ยอดเฉลี่ยต่อใบต่างกันน้อยระหว่างหมวด</h2>
+      <p>
+        {highest.name} ได้ {money(highest.mean)} ต่อใบ · {lowest.name} ได้ {money(lowest.mean)}{" "}
+        · ห่างกัน {money(gap)} หรือ {gapPct.toFixed(1)}%
+      </p>
+    </div>
+    <span class="tag">ข้อค้นพบ 02</span>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.2">
+      <div class="chart-box">
+        <BarSeries
+          data={ranked}
+          valueKey="mean"
+          unitLabel="หน่วยเงินตามต้นทางต่อใบ"
+          categoryLabel="หมวดสินค้า"
+          fontScale={1.25}
+          labelWidth={40}
+          client:load
+        />
+      </div>
+      <span class="lbl">
+        ที่มา: ยอดเฉลี่ยต่อใบรายหมวด · {rowCount} ใบเสร็จ ·
+        ส่วนเบี่ยงเบนมาตรฐานรวม {money(stdSales)}
+      </span>
+    </div>
+    <div class="col" style="justify-content:center">
+      <span class="num" style="font-size:4.6cqw">{gapPct.toFixed(1)}%</span>
+      <WhatSoWhat
+        what={`${highest.name} ให้ ${money(highest.mean)} ต่อใบ สูงกว่า ${lowest.name} ที่ ${money(lowest.mean)}`}
+        soWhat={`ช่องว่าง ${money(gap)} คิดเป็น ${ratioToStd.toFixed(1)}% ของส่วนเบี่ยงเบนมาตรฐานทั้งชุด หมวดสินค้าจึงอธิบายยอดต่อใบได้น้อยมาก`}
+        nowWhat={`วัดผลหมวดด้วยจำนวนใบและยอดรวม ไม่ใช่ยอดเฉลี่ยต่อใบ แล้วใช้ยอดเฉลี่ยเพื่อตรวจว่าการขยับราคามีผลจริงหรือไม่`}
+      />
+      <p class="mini">
+        ข้อจำกัด: หมวดที่มีใบน้อยที่สุดมี {lowest.count} ใบ ยอดเฉลี่ยจึงแกว่งง่ายกว่าหมวดใหญ่
+      </p>
+    </div>
+  </div>
+</Slide>

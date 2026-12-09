@@ -1,0 +1,68 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { dataDictionary, schema } = deck;
+const { keyColumn, columnsTotal, flagColumns } = schema;
+
+const TYPE_LABEL: Record<string, string> = {
+  text: 'text',
+  categorical: 'category',
+  numeric: 'numeric',
+  datetime: 'datetime',
+};
+
+const half = Math.ceil(dataDictionary.length / 2);
+const left = dataDictionary.slice(0, half);
+const right = dataDictionary.slice(half);
+---
+<Slide label="07 · Data Dictionary" variant="" style="">
+  <div class="hd">
+    <h2>Data Dictionary</h2>
+    <p>
+      {dataDictionary.length} ฟิลด์ฐาน ครบชื่อ คำอธิบาย ชนิด หน่วย/โดเมน และตัวอย่างค่าจริง ·
+      คีย์คือ <b>{keyColumn}</b> · ไฟล์รวมฟิลด์ธงคุณภาพอีก {flagColumns.length} คอลัมน์ รวม {columnsTotal}
+    </p>
+  </div>
+  <div class="row">
+    <div class="col">
+      <table class="tbl-dense">
+        <colgroup>
+          <col style="width:18%" /><col style="width:31%" /><col style="width:11%" />
+          <col style="width:22%" /><col style="width:18%" />
+        </colgroup>
+        <tr><th>ฟิลด์</th><th>คำอธิบาย</th><th>ชนิด</th><th>หน่วย/โดเมน</th><th>ตัวอย่าง</th></tr>
+        {left.map((row) => (
+          <tr>
+            <td class={row.field === keyColumn ? 'mono ac' : 'mono'}>{row.field}</td>
+            <td>{row.meaning}</td>
+            <td class="mut">{TYPE_LABEL[row.type] ?? row.type}</td>
+            <td class="mut">{row.unit}</td>
+            <td class="mono">{row.example}</td>
+          </tr>
+        ))}
+      </table>
+    </div>
+    <div class="col">
+      <table class="tbl-dense">
+        <colgroup>
+          <col style="width:18%" /><col style="width:31%" /><col style="width:11%" />
+          <col style="width:22%" /><col style="width:18%" />
+        </colgroup>
+        <tr><th>ฟิลด์</th><th>คำอธิบาย</th><th>ชนิด</th><th>หน่วย/โดเมน</th><th>ตัวอย่าง</th></tr>
+        {right.map((row) => (
+          <tr>
+            <td class="mono">{row.field}</td>
+            <td>{row.meaning}</td>
+            <td class="mut">{TYPE_LABEL[row.type] ?? row.type}</td>
+            <td class="mut">{row.unit}</td>
+            <td class="mono">{row.example}</td>
+          </tr>
+        ))}
+      </table>
+      <p class="mini">
+        ตัวอย่างค่าดึงจากแถวแรกของไฟล์หลังทำความสะอาด · ชนิดที่ใช้จริงคือ str, category, Int64, float64 และ datetime64
+      </p>
+    </div>
+  </div>
+</Slide>

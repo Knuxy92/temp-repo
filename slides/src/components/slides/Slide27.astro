@@ -1,0 +1,60 @@
+---
+import Slide from '../Slide.astro';
+import BarSeries from '../charts/BarSeries.tsx';
+import deck from '../../data/deck.json';
+
+const { productLine, kpis } = deck;
+const { rowCount, stdSales, avgSales } = kpis;
+
+const ranked = [...productLine]
+  .sort((a, b) => b.mean - a.mean)
+  .map((row) => ({ ...row, sum: row.mean }));
+const top = ranked[0];
+const lowest = ranked[ranked.length - 1];
+const gap = top.mean - lowest.mean;
+const gapPct = (gap / lowest.mean) * 100;
+
+const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="27 · ยอดเฉลี่ยต่อใบ">
+  <div class="hd">
+    <h2>ยอดเฉลี่ยต่อใบเสร็จตามหมวดสินค้า</h2>
+    <p>
+      {top.name} ได้ {fmt(top.mean)} ต่อใบ · {lowest.name} ได้ {fmt(lowest.mean)} ·
+      ห่างกันเพียง {fmt(gap)} ({gapPct.toFixed(1)}%)
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:2">
+      <div class="chart-box">
+        <BarSeries
+          data={ranked}
+          valueKey="mean"
+          unitLabel="หน่วยเงินตามต้นทางต่อใบ"
+          categoryLabel="หมวดสินค้า"
+          color="#0E9F8E"
+          fontScale={1.25}
+          labelWidth={40}
+          client:load
+        />
+      </div>
+      <span class="lbl">
+        ค่าเฉลี่ยต่อใบของทั้ง {productLine.length} หมวด · {rowCount} ใบเสร็จ ·
+        ส่วนเบี่ยงเบนมาตรฐานของยอดขายทั้งชุด {fmt(stdSales)}
+      </span>
+    </div>
+    <div class="col" style="flex:1;justify-content:center;gap:1.4cqw">
+      <p class="lead">หมวดไม่ได้ทำให้จ่ายมากขึ้นต่อครั้ง</p>
+      <p class="mini">
+        ช่องว่างระหว่างหมวดสูงสุดกับต่ำสุด {fmt(gap)} เล็กมากเมื่อเทียบกับส่วนเบี่ยงเบนรวม {fmt(stdSales)}{" "}
+        และเล็กเมื่อเทียบกับค่าเฉลี่ย {fmt(avgSales)}
+      </p>
+      <p class="mini">
+        ยอดรวมที่ต่างกันมาจากจำนวนใบ ไม่ได้มาจากยอดเฉลี่ยต่อใบที่สูงกว่า
+      </p>
+      <p class="mini">
+        นโยบายที่ได้ผลคือเพิ่มจำนวนชิ้นต่อใบในหมวดนำ ไม่ใช่ขึ้นราคา
+      </p>
+    </div>
+  </div>
+</Slide>
