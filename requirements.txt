@@ -1,0 +1,14 @@
+# Python dependencies for the data pipeline and the deck export.
+# Install with: venv/bin/pip install -r requirements.txt
+#
+# Versions match the environment the deck's expected outputs were generated in
+# (Python 3.14, pandas 2.3.3). Changing pandas or numpy can shift printed values.
+
+numpy==2.5.4
+pandas==2.3.3
+matplotlib==3.11.2
+seaborn==0.13.2
+pyarrow==26.0.0
+openpyxl==3.1.5
+pillow==13.0.0
+python-pptx==1.0.2

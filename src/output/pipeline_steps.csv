@@ -1,0 +1,8 @@
+﻿step,script,command,dependency
+ทำความสะอาด,src/pipeline/pipeline.py,uv run python -m pipeline,"pandas, numpy, pyarrow, openpyxl"
+โน้ตบุ๊กความครบถ้วน,src/notebook/1_data_prep.ipynb,uv run jupyter nbconvert --to notebook --execute --inplace,"jupyter, matplotlib"
+โน้ตบุ๊กสำรวจข้อมูล,src/notebook/2_eda.ipynb,uv run jupyter nbconvert --to notebook --execute --inplace,"jupyter, matplotlib"
+โน้ตบุ๊กสื่อสารผล,src/notebook/3_communication.ipynb,uv run jupyter nbconvert --to notebook --execute --inplace,"jupyter, matplotlib"
+ส่งออกโน้ตบุ๊กเป็น HTML,src/scripts/export_notebooks.py,uv run python src/scripts/export_notebooks.py,"nbformat, nbconvert"
+ตรวจภาพในโนต์บุ้ก,src/scripts/check_notebook_images.py,uv run python src/scripts/check_notebook_images.py,nbformat
+ส่งออก JSON สำหรับสไลด์,src/scripts/export_deck_json.py,uv run python src/scripts/export_deck_json.py,pandas

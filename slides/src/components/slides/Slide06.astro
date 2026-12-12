@@ -1,0 +1,47 @@
+---
+import Slide from '../Slide.astro';
+import Icon from '../Icon.astro';
+import deck from '../../data/deck.json';
+
+const { schema, kpis, dataDictionary } = deck;
+const { columnsBase, numericColumns, keyColumn } = schema;
+const { rowCount } = kpis;
+
+const byField = Object.fromEntries(dataDictionary.map((row) => [row.field, row]));
+const keyRow = byField[keyColumn];
+const numericFields = numericColumns.map((column) => byField[column]);
+---
+<Slide label="06 · Schema 1/2" variant="" style="">
+  <div class="hd">
+    <h2>ภาพรวมชุดข้อมูล</h2>
+    <p>
+      ตอนที่ 1 · ตัวเลข {numericFields.length} ฟิลด์ จาก {columnsBase} ฟิลด์ฐาน · ชนิดและหน่วยครบก่อนวิเคราะห์ ·
+      หมวดและวันที่อยู่ในหน้าถัดไป
+    </p>
+  </div>
+  <div
+    style="display:flex;align-items:center;gap:1.2cqw;background:var(--color-ts);border-left:0.45cqw solid var(--color-ac);border-radius:0.4cqw;padding:1cqw 1.4cqw;margin-bottom:1.4cqw;font-size:1.5cqw"
+  >
+    <span style="display:inline-flex;align-items:center;gap:.45cqw;font-size:1.15cqw;font-weight:500;color:var(--color-ac);flex:none">
+      <Icon name="key" size="1.45cqw" />
+      Primary key
+    </span>
+    <b class="mono" style="font-size:1.7cqw">{keyColumn}</b>
+    <span>ชนิด {keyRow.type} · {keyRow.unit} · ตัวอย่าง {keyRow.example} · ไม่ซ้ำทั้ง {rowCount.toLocaleString('en-US')} แถว</span>
+  </div>
+  <table class="tbl-mid" style="table-layout:fixed">
+    <colgroup>
+      <col style="width:46%" />
+      <col style="width:14%" />
+      <col style="width:40%" />
+    </colgroup>
+    <tr><th>ฟิลด์ตัวเลข</th><th>ชนิด</th><th>หน่วย/โดเมน</th></tr>
+    {numericFields.map((field) => (
+      <tr>
+        <td class="mono">{field.field}</td>
+        <td class="mut">{field.dtype}</td>
+        <td class="mut">{field.unit}</td>
+      </tr>
+    ))}
+  </table>
+</Slide>

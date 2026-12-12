@@ -1,0 +1,44 @@
+---
+import Slide from '../Slide.astro';
+import WhatSoWhat from '../WhatSoWhat.astro';
+import BarSeries from '../charts/BarSeries.tsx';
+import deck from '../../data/deck.json';
+
+const { productLine, kpis } = deck;
+const { totalSales, rowCount } = kpis;
+
+const ranked = productLine;
+const top = ranked[0];
+const highestMean = ranked.reduce((best, row) => (row.mean > best.mean ? row : best), ranked[0]);
+const topShare = (top.sum / totalSales) * 100;
+const countShare = (top.count / rowCount) * 100;
+const money = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="35 · ข้อค้นพบ 01">
+  <div class="hd hd-split">
+    <div>
+      <h2>หมวดสินค้าที่ทำยอดขายรวมสูงสุด</h2>
+      <p>{top.name} ทำยอดรวมได้มากที่สุด · {money(top.sum)} จากทั้งชุด {money(totalSales)}</p>
+    </div>
+    <span class="tag">ข้อค้นพบ 01</span>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.15">
+      <div class="chart-box">
+        <BarSeries data={ranked} unitLabel="หน่วยเงินตามต้นทาง" categoryLabel="หมวดสินค้า" client:load />
+      </div>
+      <span class="lbl">ที่มา: {rowCount} ใบเสร็จหลังทำความสะอาด · ยอดรวมทั้งชุด {money(totalSales)}</span>
+    </div>
+    <div class="col" style="justify-content:center">
+      <span class="num" style="font-size:4.6cqw">{topShare.toFixed(1)}%</span>
+      <WhatSoWhat
+        what={`${top.name} ทำยอดรวม ${money(top.sum)} หรือ ${topShare.toFixed(1)}% ของทั้งชุด`}
+        soWhat={`หมวดนี้มี ${top.count} ใบ (${countShare.toFixed(1)}% ของจำนวน) ยอดรวมจึงสูงแม้เฉลี่ยต่อใบ ${money(top.mean)} ต่ำกว่าหมวด ${highestMean.name} ที่ ${money(highestMean.mean)}`}
+        nowWhat={`ทดลองโปรเพิ่มจำนวนชิ้นต่อใบในหมวดนี้ 4 สัปดาห์ แล้ววัดชิ้นต่อใบเทียบกลุ่มควบคุม`}
+      />
+      <p class="mini">
+        ข้อจำกัด: r = {kpis.corrQtyTotal} เป็นความสัมพันธ์เชิงสังเกต ยังไม่ได้พิสูจน์ว่าเพิ่มชิ้นแล้วยอดจะเพิ่ม
+      </p>
+    </div>
+  </div>
+</Slide>

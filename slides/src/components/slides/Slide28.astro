@@ -1,0 +1,60 @@
+---
+import Slide from '../Slide.astro';
+import CategoryPair from '../charts/CategoryPair.tsx';
+import deck from '../../data/deck.json';
+
+const { branch, kpis } = deck;
+const { rowCount } = kpis;
+
+const THOUSAND = 1_000;
+const CHART_FONT = 1.5;
+
+const chartData = branch.map((row) => ({
+  name: row.key,
+  sum: row.sum / THOUSAND,
+  mean: row.mean,
+}));
+
+const top = branch[0];
+const last = branch[branch.length - 1];
+const gap = top.sum - last.sum;
+const meanSpread = Math.max(...branch.map((row) => row.mean)) - Math.min(...branch.map((row) => row.mean));
+
+const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="28 · สาขา">
+  <div class="hd">
+    <h2>ยอดขายรวมรายสาขา</h2>
+    <p>
+      {top.name} ทำยอดรวม {fmt(top.sum)} สูงสุด · {last.name} ต่ำสุด {fmt(last.sum)} ·
+      ต่างกัน {fmt(gap)} หรือ {(gap / last.sum * 100).toFixed(1)}%
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:2">
+      <div class="chart-box">
+        <CategoryPair
+          data={chartData}
+          sumLabel="ยอดรวม (พันหน่วยเงินตามต้นทาง)"
+          meanLabel="เฉลี่ยต่อใบ (หน่วยเงินตามต้นทาง)"
+          fontScale={CHART_FONT}
+          minHeight={100}
+          client:load
+        />
+      </div>
+      <span class="lbl">ซ้ายหน่วยพัน · ขวาหน่วยต่อใบ · {branch.length} สาขา · {rowCount} ใบเสร็จ</span>
+    </div>
+    <div class="col" style="flex:1;justify-content:center;gap:1.4cqw">
+      <p class="lead">สามสาขาขนาดใกล้กันมาก</p>
+      <p class="mini">
+        ยอดรวมต่างกันเพราะยอดเฉลี่ยต่อใบของแต่ละสาขา แม้จำนวนใบใกล้กัน ·
+        ค่าเฉลี่ยต่อใบทั้งสามสาขาต่างกันเพียง {fmt(meanSpread)}
+      </p>
+      <p class="mini">
+        ยอดรวมใช้บอกขนาดของสาขา · ค่าเฉลี่ยต่อใบใช้บอกคุณภาพการขาย
+        ทั้งสองตัวต้องอ่านคู่กันเสมอ
+      </p>
+      <p class="mini">จำนวนใบเสร็จแต่ละสาขาใกล้กัน สาขา C จึงนำเพราะยอดเฉลี่ยต่อใบสูงกว่า</p>
+    </div>
+  </div>
+</Slide>

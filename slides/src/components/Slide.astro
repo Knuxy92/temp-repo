@@ -1,0 +1,16 @@
+---
+interface Props {
+  label: string;
+  variant?: string;
+  style?: string;
+}
+
+const { label, variant = '', style = '' } = Astro.props;
+---
+
+<div class="w">
+  <small>{label}</small>
+  <section class={`s ${variant}`} style={style}>
+    <slot />
+  </section>
+</div>

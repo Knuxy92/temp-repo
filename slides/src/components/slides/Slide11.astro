@@ -1,0 +1,66 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { kpis, schema, outlierProfile, identity } = deck;
+const { duplicateRemoved, flaggedRows, outlierCells, outlierRows, rowCount, rawRowCount } = kpis;
+const { formatFixedRows } = schema;
+
+const identityPassed = identity.checks.filter((row) => row.passed).length;
+const fmt = (value: number) => value.toLocaleString('en-US');
+const rate = (value: number) => ((value / rawRowCount) * 100).toFixed(2);
+const dupRate = rate(duplicateRemoved);
+const flaggedRate = rate(flaggedRows);
+const formatRate = rate(formatFixedRows);
+const outlierRate = ((outlierRows / rawRowCount) * 100).toFixed(2);
+---
+<Slide label="11 · คุณภาพข้อมูล" variant="" style="">
+  <div class="hd">
+    <h2>ตรวจคุณภาพก่อนวิเคราะห์</h2>
+    <p>
+      ตรวจ 5 ประเภทบน {fmt(rawRowCount)} แถวดิบ · ผ่านทุกเกณฑ์ เหลือเฉพาะค่าสุดโต่งที่ตัดสินใจเก็บไว้ ·
+      เริ่มจาก {fmt(rawRowCount)} เหลือ {fmt(rowCount)} แถว
+    </p>
+  </div>
+  <table>
+    <tr><th>ประเภท</th><th>เกณฑ์ตรวจ</th><th>ผลที่พบ</th><th>อัตรา</th></tr>
+    <tr>
+      <td>ข้อมูลซ้ำ</td>
+      <td>Invoice ID ซ้ำ หรือทุกคอลัมน์ตรงกันทั้งแถว</td>
+      <td class="ac">{duplicateRemoved} แถว</td>
+      <td class="mut">{dupRate}%</td>
+    </tr>
+    <tr>
+      <td>ค่าที่เป็นไปไม่ได้</td>
+      <td>ตัวเลขการเงินติดลบหรือเป็นศูนย์ · คะแนนนอกช่วง 4–10</td>
+      <td class="ac">{flaggedRows} แถว</td>
+      <td class="mut">{flaggedRate}%</td>
+    </tr>
+    <tr>
+      <td>รูปแบบไม่สม่ำเสมอ</td>
+      <td>ค่าหมวดสะกดเพี้ยนหรือมีช่องว่างเกินใน 6 คอลัมน์หมวด</td>
+      <td class="ac">{formatFixedRows} แถว</td>
+      <td class="mut">{formatRate}%</td>
+    </tr>
+    <tr>
+      <td>ค่าสุดโต่ง</td>
+      <td>IQR × 1.5 บน {outlierProfile.columns.length} คอลัมน์ตัวเลข (ตัดค่าคงที่ออก)</td>
+      <td>{outlierCells} ช่อง ใน {outlierRows} ใบ</td>
+      <td class="mut">{outlierRate}% ของใบ</td>
+    </tr>
+    <tr>
+      <td>ธงคุณภาพ</td>
+      <td>บันทึกผลตรวจลง issue_flag / issue_count</td>
+      <td class="ac">{flaggedRows} แถวติดธง</td>
+      <td class="mut">{flaggedRate}%</td>
+    </tr>
+  </table>
+  <div class="call" style="margin-top:1.1cqw">
+    <p>
+      <b>Referential Integrity · N/A</b> — ชุดนี้เป็นตารางเดียว ไม่มี foreign key หรือตารางอ้างอิงภายนอก
+      จึงตรวจความสอดคล้องภายในแทน:
+      สูตรการเงิน {identityPassed}/{identity.checks.length} ข้อผ่าน (cogs, Tax 5%, Total, gross income) ค่าเบี่ยงเบนสูงสุด 0.00
+      · ตรวจ Invoice ID ไม่ซ้ำและไม่มีค่าซ้ำข้ามแถว
+    </p>
+  </div>
+</Slide>

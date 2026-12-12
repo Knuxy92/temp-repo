@@ -1,0 +1,56 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { pipeline, meta } = deck;
+const { steps, versions, runCommand, reproducible, outputs, folder, sample } = pipeline;
+
+const visibleSteps = steps.slice(0, 4);
+const versionRows = Object.entries(versions);
+---
+<Slide label="20 · Pipeline" variant="" style="">
+  <div class="hd">
+    <h2>Pipeline ที่รันซ้ำได้</h2>
+    <p>
+      เรียงลำดับ 4 ขั้นหลัก · ใช้คำสั่งเดียวต่อขั้น · รันใหม่แล้วได้ไฟล์เหมือนเดิมทุกไบต์ ({reproducible})
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.7">
+      <table class="tbl-hero" style="table-layout:fixed">
+        <colgroup>
+          <col style="width:26%" />
+          <col style="width:40%" />
+          <col style="width:34%" />
+        </colgroup>
+        <tr><th>ขั้น</th><th>สคริปต์ / โน้ตบุ๊ก</th><th>คำสั่ง</th></tr>
+        {visibleSteps.map((row) => (
+          <tr style="height:7.5cqw">
+            <td>{row.step}</td>
+            <td class="mono" style="font-size:1.1cqw">{row.script}</td>
+            <td class="mono mut" style="font-size:1.05cqw">{row.command}</td>
+          </tr>
+        ))}
+      </table>
+      <div class="runbox" style="margin-top:.9cqw">$ {runCommand}</div>
+    </div>
+    <div class="col" style="flex:0.8;justify-content:flex-start;gap:.8cqw">
+      <span class="tag">Dependencies + versions</span>
+      <div class="chips">
+        {versionRows.map(([name, version]) => (
+          <b>{name} {version}</b>
+        ))}
+      </div>
+      <span class="tag">ผลลัพธ์</span>
+      <div class="panel">
+        <p><b>รูปแบบไฟล์</b> {outputs.join(' · ')}</p>
+        <p><b>โฟลเดอร์</b> <span class="mono">{folder}</span></p>
+        <p>
+          <b>ไฟล์ตัวอย่าง</b> <span class="mono">{sample.name}</span> ·
+          {" "}{sample.rows.toLocaleString('en-US')} แถว × {sample.columns} คอลัมน์ เปิดได้ทุกโปรแกรมตาราง
+        </p>
+        <p><b>ที่มาข้อมูล</b> <span class="mono" style="word-break:break-all">{meta.source}</span></p>
+      </div>
+    </div>
+  </div>
+</Slide>

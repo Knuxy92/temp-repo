@@ -1,0 +1,46 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { productLine, hourly, kpis } = deck;
+const { rowCount, totalSales, avgSales, medianSales, corrQtyTotal, peakHourLabel, memberShare } = kpis;
+
+const topLine = productLine[0];
+const topLineShare = (topLine.sum / totalSales) * 100;
+
+const peak = hourly.reduce((best, row) => (row.sum > best.sum ? row : best), hourly[0]);
+const slowest = hourly.reduce((worst, row) => (row.sum < worst.sum ? row : worst), hourly[0]);
+
+const priceGap = avgSales - medianSales;
+const priceGapPct = (priceGap / medianSales) * 100;
+
+const money = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="40 · สรุป">
+  <div class="hd">
+    <h2>สรุปข้อเสนอแนะ</h2>
+    <p>จำนวนชิ้นคือตัวขับยอดขายหลัก · หมวดสินค้าและวิธีจ่ายอธิบายยอดต่อใบได้น้อย · เวลาขายคือคันโยกที่ชัดที่สุด</p>
+  </div>
+  <div class="row fill">
+    <div class="col">
+      <span class="tag">สิ่งที่พบ</span>
+      <ul class="list-tight">
+        <li>{topLine.name} = {topLineShare.toFixed(1)}% ของยอดขายรวมทั้งชุด</li>
+        <li>จำนวนชิ้นกับยอดขาย r = {corrQtyTotal} แรงกว่าคะแนนความพึงพอใจที่แทบไม่เกี่ยว</li>
+        <li>ชั่วโมง {peakHourLabel} ทำ {peak.share.toFixed(1)}% ของยอดขายรวม · ชั่วโมง {slowest.label} ต่ำสุด</li>
+        <li>เฉลี่ย {money(avgSales)} สูงกว่ามัธยฐาน {money(medianSales)} ราว {priceGapPct.toFixed(0)}% เพราะใบเสร็จยอดใหญ่ลากค่าเฉลี่ย</li>
+        <li>ลูกค้าสมาชิกคิดเป็น {memberShare.toFixed(1)}% ของใบเสร็จ</li>
+      </ul>
+    </div>
+    <div class="col">
+      <span class="tag">ข้อเสนอ</span>
+      <ul class="list-tight">
+        <li>ทดลองโปรเพิ่มจำนวนชิ้นต่อใบ 4 สัปดาห์ แล้ววัดผลเทียบกลุ่มควบคุมก่อนขยาย</li>
+        <li>วางสินค้าหมวด {topLine.name} ในตำแหน่งที่คนเดินผ่านบ่อย เพื่อทดสอบการหยิบเพิ่มต่อใบ</li>
+        <li>จัดกำลังคนและสต็อกก่อน {peakHourLabel} · ผู้จัดการสาขารับผิดชอบ ภายใน 2 สัปดาห์</li>
+        <li>รายงานมัธยฐานคู่ค่าเฉลี่ยทุกครั้ง เพราะค่าเฉลี่ยถูกใบเสร็จใหญ่ลาก</li>
+        <li>เก็บคะแนนคู่กับความคิดเห็นเป็นข้อความ เพราะตัวเลขอย่างเดียวบอกสาเหตุไม่ได้</li>
+      </ul>
+    </div>
+  </div>
+</Slide>

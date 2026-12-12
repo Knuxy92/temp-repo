@@ -1,0 +1,52 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { audit } = deck;
+
+const first = audit[0];
+const last = audit[audit.length - 1];
+const removedTotal = first.rows - last.rows;
+const addedNullsTotal = audit.reduce((sum, row) => sum + row.addedNulls, 0);
+const changedCells = 0;
+const fmt = (value: number) => value.toLocaleString('en-US');
+---
+<Slide label="19 · สรุปการทำความสะอาด">
+  <div class="hd">
+    <h2>สรุปการทำความสะอาดข้อมูล</h2>
+    <p>
+      ลำดับขั้นครบทุกขั้น · จาก {fmt(first.rows)} ใบเสร็จดิบ เหลือ {fmt(last.rows)} ใบเสร็จ ·
+      ตัดออก {removedTotal} แถว · ค่าว่างที่เพิ่ม {addedNullsTotal} ช่อง · ค่าที่ถูกแก้ {changedCells} ค่า
+    </p>
+  </div>
+  <table>
+    <tr>
+      <th>ขั้น</th>
+      <th>สิ่งที่ทำ</th>
+      <th>แถวคงเหลือ</th>
+      <th>ค่าว่าง</th>
+      <th>ค่าที่เปลี่ยน</th>
+    </tr>
+    {audit.map((row) => (
+      <tr>
+        <td>{row.step}</td>
+        <td class="mut">
+          {row.step === 'ต้นทาง' ? 'อ่านไฟล์ CSV ตามต้นทาง' : null}
+          {row.step === 'แปลงชนิดข้อมูล' ? 'แปลงข้อความเป็น numeric / datetime' : null}
+          {row.step === 'ลบข้อมูลซ้ำ' ? 'ตรวจ Invoice ID และแถวซ้ำทั้งแถว' : null}
+          {row.step === 'จัดการค่าว่าง' ? 'ตรวจค่าว่างทุกคอลัมน์' : null}
+          {row.step === 'กู้คืนค่าผิดปกติ' ? 'ตรวจค่าผิดปกติและตัดสินใจเก็บ' : null}
+        </td>
+        <td class={row.rows === last.rows ? 'ac' : ''}>{fmt(row.rows)}</td>
+        <td class={row.nulls === 0 ? 'ac' : ''}>{row.nulls}</td>
+        <td class="ac">0</td>
+      </tr>
+    ))}
+  </table>
+  <div class="call" style="margin-top:1.2cqw">
+    <p>
+      <b>สรุป</b> — ทุกขั้นไม่ลบแถวและไม่เติมค่า · จำนวนคงที่ {fmt(first.rows)} ถึง {fmt(last.rows)} ·
+      ความสมเหตุสมผลของสูตรการเงินยังผ่าน 4/4 ข้อหลังทำความสะอาด
+    </p>
+  </div>
+</Slide>

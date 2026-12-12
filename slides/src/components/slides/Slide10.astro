@@ -1,0 +1,73 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { kpis, missing, schema } = deck;
+const { rowCount } = kpis;
+const { columnsBase } = schema;
+
+const pct = (value: number) => value.toFixed(2);
+const total = missing.reduce((sum, row) => sum + row.count, 0);
+const cells = rowCount * missing.length;
+const half = Math.ceil(missing.length / 2);
+const left = missing.slice(0, half);
+const right = missing.slice(half);
+const fmt = (value: number) => value.toLocaleString('en-US');
+---
+<Slide label="10 · Missing Values" variant="" style="">
+  <div class="hd">
+    <h2>ข้อมูลขาดหาย (Missing Values)</h2>
+    <p>
+      ตรวจครบ {columnsBase} ฟิลด์ × {fmt(rowCount)} แถว = {fmt(cells)} ช่อง · ค่าว่าง {fmt(total)} ช่อง (0.00%)
+      · คีย์และฟีเจอร์สำคัญผ่านเกณฑ์ ≤ 1%
+    </p>
+  </div>
+  <div style="display:flex;align-items:center;gap:.55cqw;margin:.1cqw 0 1.1cqw">
+    <div style="display:flex;gap:.22cqw">
+      {missing.map(() => <span style="width:1.2cqw;height:1.2cqw;border-radius:3px;background:#0E9F8E;opacity:.82"></span>)}
+    </div>
+    <span class="mini" style="margin-left:.4cqw">
+      <b>{missing.length}/{missing.length} ฟิลด์ · ครบ 100%</b> · ไม่มีค่าขาดหาย จึงไม่มีรูปแบบค่าขาดหายร่วมให้ตรวจ
+    </span>
+  </div>
+  <div style="display:flex;gap:1.6cqw;align-items:flex-start">
+    <div style="flex:1">
+      <table class="tbl-mid" style="table-layout:fixed">
+        <colgroup>
+          <col style="width:52%" />
+          <col style="width:24%" />
+          <col style="width:24%" />
+        </colgroup>
+        <tr><th>ฟิลด์</th><th>ค่าว่าง</th><th>%</th></tr>
+        {left.map((row) => (
+          <tr>
+            <td class="mono">{row.column}</td>
+            <td class="ac">{row.count}</td>
+            <td class="mut">{pct(row.pct)}</td>
+          </tr>
+        ))}
+      </table>
+    </div>
+    <div style="flex:1">
+      <table class="tbl-mid" style="table-layout:fixed">
+        <colgroup>
+          <col style="width:52%" />
+          <col style="width:24%" />
+          <col style="width:24%" />
+        </colgroup>
+        <tr><th>ฟิลด์</th><th>ค่าว่าง</th><th>%</th></tr>
+        {right.map((row) => (
+          <tr>
+            <td class="mono">{row.column}</td>
+            <td class="ac">{row.count}</td>
+            <td class="mut">{pct(row.pct)}</td>
+          </tr>
+        ))}
+      </table>
+    </div>
+  </div>
+  <p class="mini" style="margin-top:1.2cqw">
+    <b>กลยุทธ์</b> · ไม่มีค่าขาดหาย จึงไม่ impute และไม่ drop แถวใด ·
+    สถิติก่อนและหลังขั้นนี้เท่ากันทุกค่า คือ {fmt(rowCount)} แถว และค่าว่าง {fmt(total)} ช่อง
+  </p>
+</Slide>

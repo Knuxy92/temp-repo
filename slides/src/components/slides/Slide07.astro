@@ -1,0 +1,65 @@
+---
+import Slide from '../Slide.astro';
+import Icon from '../Icon.astro';
+import deck from '../../data/deck.json';
+
+const { schema, dataDictionary } = deck;
+const { categoryColumns, categoryLevels, dateColumns } = schema;
+
+const byField = Object.fromEntries(dataDictionary.map((row) => [row.field, row]));
+const categoryFields = categoryColumns.map((column) => byField[column]);
+const dateFields = dateColumns.map((column) => byField[column]);
+const timeField = byField['Time'];
+const dateField = dateFields[0];
+---
+<Slide label="07 · Schema 2/2" variant="" style="">
+  <div class="hd">
+    <h2>ภาพรวมชุดข้อมูล</h2>
+    <p>
+      ตอนที่ 2 · หมวด {categoryFields.length} ฟิลด์ และวันที่/เวลา {dateFields.length + 1} ฟิลด์ ·
+      โดเมนของทุกฟิลด์ครบก่อนวิเคราะห์
+    </p>
+  </div>
+  <div class="col" style="flex:1;justify-content:center">
+    <span class="tag" style="font-size:1.5cqw;margin-bottom:.5cqw">หมวด {categoryFields.length}</span>
+    <table class="tbl-mid" style="table-layout:fixed">
+      <colgroup>
+        <col style="width:26%" />
+        <col style="width:14%" />
+        <col style="width:60%" />
+      </colgroup>
+      <tr><th>ฟิลด์หมวด</th><th>ชนิด</th><th>หน่วย/โดเมน</th></tr>
+      {categoryFields.map((field) => (
+        <tr>
+          <td class="mono">{field.field}</td>
+          <td class="mut">{field.type}</td>
+          <td class="mut">{categoryLevels[field.field]} ค่า · {field.unit}</td>
+        </tr>
+      ))}
+    </table>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw;margin-top:1.6cqw">
+      <div style="background:var(--color-ts);border-left:.4cqw solid var(--color-ac);border-radius:.4cqw;padding:1cqw 1.4cqw">
+        <span style="display:inline-flex;align-items:center;gap:.45cqw;font-size:1.1cqw;font-weight:500;color:var(--color-ac)">
+          <Icon name="calendar" size="1.45cqw" />
+          วันที่
+        </span>
+        <div style="display:flex;align-items:baseline;gap:.8cqw;margin-top:.2cqw">
+          <b class="mono" style="font-size:1.5cqw">{dateField.field}</b>
+          <span class="mut" style="font-size:1.15cqw">{dateField.dtype}</span>
+        </div>
+        <div class="mut" style="font-size:1.1cqw">{dateField.unit} · ตัวอย่าง {dateField.example}</div>
+      </div>
+      <div style="background:var(--color-ts);border-left:.4cqw solid var(--color-ac);border-radius:.4cqw;padding:1cqw 1.4cqw">
+        <span style="display:inline-flex;align-items:center;gap:.45cqw;font-size:1.1cqw;font-weight:500;color:var(--color-ac)">
+          <Icon name="clock" size="1.45cqw" />
+          เวลา
+        </span>
+        <div style="display:flex;align-items:baseline;gap:.8cqw;margin-top:.2cqw">
+          <b class="mono" style="font-size:1.5cqw">{timeField.field}</b>
+          <span class="mut" style="font-size:1.15cqw">{timeField.dtype}</span>
+        </div>
+        <div class="mut" style="font-size:1.1cqw">{timeField.unit} · ตัวอย่าง {timeField.example}</div>
+      </div>
+    </div>
+  </div>
+</Slide>

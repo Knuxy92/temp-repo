@@ -1,0 +1,42 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { app, kpis } = deck;
+const { rowCount, totalSales, avgSales } = kpis;
+const money = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const qty = kpis.totalQuantity;
+---
+<Slide label="32 · Dashboard Overview" variant="" style="">
+  <div class="hd">
+    <h2>แดชบอร์ด: หน้าแรกคือ Overview</h2>
+    <p>
+      {app.name} · {app.stack} · KPI หลัก 4 ตัวแสดงตัวเลขเต็มไม่ย่อ · ต่อด้วยกราฟเจาะตามหมวดและสาขา
+    </p>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1.45">
+      <div class="shot-frame">
+        <img class="shot" src="../images/dashboard-overview.png" alt="หน้าแรกของแดชบอร์ดแสดง KPI และกราฟภาพรวม" />
+      </div>
+      <span class="lbl">ภาพจริงจากหน้าแรก · {rowCount.toLocaleString('en-US')} ใบเสร็จหลังทำความสะอาด</span>
+    </div>
+    <div class="col" style="flex:0.9;justify-content:center;gap:.9cqw">
+      <span class="tag">KPI บนหน้าแรก</span>
+      <ul class="list-tight">
+        <li>ยอดขายรวม {money(totalSales)} หน่วยเงินตามต้นทาง</li>
+        <li>จำนวนใบเสร็จ {rowCount.toLocaleString('en-US')} ใบ</li>
+        <li>ยอดเฉลี่ยต่อใบ {money(avgSales)}</li>
+        <li>จำนวนชิ้นรวม {qty.toLocaleString('en-US')} ชิ้น</li>
+      </ul>
+      <span class="tag">เส้นทางใช้งาน</span>
+      <ul class="list-tight">
+        {app.pages.map((page) => <li>{page}</li>)}
+        <li>ปุ่มส่งออก PDF อยู่มุมขวาบนของหน้าแรก</li>
+      </ul>
+      <p class="mini">
+        ตัวเลขทุกตัวอ่านจาก overview.json ชุดเดียวกับสไลด์นี้ ไม่มีการพิมพ์มือ
+      </p>
+    </div>
+  </div>
+</Slide>

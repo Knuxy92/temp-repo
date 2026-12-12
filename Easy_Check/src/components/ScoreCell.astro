@@ -1,0 +1,59 @@
+---
+import { rowHref, type CriterionRow } from "../data/criteria";
+
+interface Props {
+  row: CriterionRow;
+}
+
+const { row } = Astro.props;
+const hasScore = typeof row.score === "number";
+const disableherf = row.disableherf === true;
+---
+
+{hasScore ? (
+  <td class="score">{row.score}</td>
+) : disableherf ? (
+  <td class="score">
+    <a>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="lucide lucide-x preview-icon"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </a>
+  </td>
+) : (
+  <td class="score">
+    <a
+      class="score-link"
+      href={rowHref(row)}
+      aria-label={`รายละเอียด ${row.id}`}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#000000"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </a>
+  </td>
+)}

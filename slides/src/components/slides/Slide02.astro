@@ -1,0 +1,40 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { kpis, productLine, hourly, schema } = deck;
+const { rawRowCount, rowCount, corrQtyTotal, peakHourLabel } = kpis;
+const { categoryLevels } = schema;
+
+const top = productLine[0];
+const peak = hourly.reduce((best, row) => (row.sum > best.sum ? row : best), hourly[0]);
+const money = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+---
+<Slide label="02 · ชุดข้อมูลนี้บอกอะไร" variant="" style="">
+  <div class="hd">
+    <h2>ชุดข้อมูลนี้บอกอะไร</h2>
+    <p>
+      ใบเสร็จ {money(rawRowCount)} แถวดิบ เหลือ {money(rowCount)} แถว · หมวดสินค้า {categoryLevels['Product line']} หมวด
+      สาขา {categoryLevels['Branch']} แห่ง · วิธีชำระเงิน {categoryLevels['Payment']} แบบ
+    </p>
+  </div>
+  <div class="row">
+    <div class="col">
+      <span class="tag">ชุดข้อมูลนี้บอกว่า</span>
+      <ul>
+        <li>จำนวนชิ้นในใบเสร็จเป็นตัวขับยอดขายหลัก (r = {corrQtyTotal})</li>
+        <li>{top.name} ทำยอดรวมสูงสุด {money(top.sum)} จาก {top.count} ใบ</li>
+        <li>ยอดขายรวมสูงสุดที่ชั่วโมง {peakHourLabel} ไม่ใช่กระจายเท่ากันทั้งวัน</li>
+        <li>คะแนนความพึงพอใจแทบไม่ผูกกับยอดซื้อ</li>
+      </ul>
+    </div>
+    <div class="col">
+      <span class="tag">สามารถใช้อธิบาย</span>
+      <ul>
+        <li>ยอดขายมาจากอะไรได้บ้าง</li>
+        <li>{top.name} ให้ยอดรวม {money(top.sum)} หน่วยเงินตามต้นทาง</li>
+        <li>ชั่วโมง {peakHourLabel} ทำยอดรวม {money(peak.sum)} หรือ {peak.share.toFixed(1)}% ของยอดขายรวม</li>
+      </ul>
+    </div>
+  </div>
+</Slide>

@@ -1,0 +1,47 @@
+---
+import Slide from '../Slide.astro';
+import deck from '../../data/deck.json';
+
+const { dataDictionary, schema } = deck;
+const { columnsTotal, flagColumns } = schema;
+
+const TYPE_LABEL: Record<string, string> = {
+  text: 'text',
+  categorical: 'category',
+  numeric: 'numeric',
+  datetime: 'datetime',
+};
+
+const split = 9;
+const rows = dataDictionary.slice(split);
+---
+
+<Slide label="09 · Data Dictionary 2/2" variant="" style="">
+  <div class="hd">
+    <h2>Data Dictionary</h2>
+    <p>
+      ตอนที่ 2 · {rows.length} ฟิลด์ที่เหลือจาก {dataDictionary.length} ฟิลด์ฐาน · ชนิด หน่วย/โดเมน
+      และตัวอย่างค่าจริง · ไฟล์รวมฟิลด์ธงคุณภาพอีก {flagColumns.length} คอลัมน์ รวม {columnsTotal}
+    </p>
+  </div>
+  <table class="tbl-roomy">
+    <colgroup>
+      <col style="width:15%" /><col style="width:38%" /><col style="width:9%" />
+      <col style="width:23%" /><col style="width:15%" />
+    </colgroup>
+    <tr><th>ฟิลด์</th><th>คำอธิบาย</th><th>ชนิด</th><th>หน่วย/โดเมน</th><th>ตัวอย่าง</th></tr>
+    {rows.map((row) => (
+      <tr>
+        <td class="mono">{row.field}</td>
+        <td>{row.meaning}</td>
+        <td class="mut">{TYPE_LABEL[row.type] ?? row.type}</td>
+        <td class="mut">{row.unit}</td>
+        <td class="mono">{row.example}</td>
+      </tr>
+    ))}
+  </table>
+  <p class="mini" style="margin-top:auto">
+    ตัวอย่างค่าดึงจากแถวแรกของไฟล์หลังทำความสะอาด · ชนิดที่ใช้จริงคือ str, category, Int64, float64
+    และ datetime64
+  </p>
+</Slide>
