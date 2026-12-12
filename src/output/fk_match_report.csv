@@ -1,7 +1,0 @@
-﻿dimension,column,fact_rows,non_null,matched,match_pct
-Branch_dim,Branch,1000,1000,1000,100.0
-City_dim,City,1000,1000,1000,100.0
-Customer type_dim,Customer type,1000,1000,1000,100.0
-Gender_dim,Gender,1000,1000,1000,100.0
-Product line_dim,Product line,1000,1000,1000,100.0
-Payment_dim,Payment,1000,1000,1000,100.0

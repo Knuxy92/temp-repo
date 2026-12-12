@@ -1,9 +1,0 @@
-{
-  "source": "supermarket_sales_clean.csv",
-  "rowCount": 1000,
-  "csvBytes": 141203,
-  "bytes": {
-    "overview": 8202,
-    "records": 104956
-  }
-}
